@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>sudus_trip - Smart Trip Planner</title>
+    <!-- CSS Dependencies -->
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+
+<body>
+    <header class="header">
+        <div class="logo">
+            <i class="fas fa-plane-departure"></i> sudus_trip
+        </div>
+    </header>
+
+    <main>
+        <!-- Section 1: Trip Input -->
+        <section class="hero-section" id="trip-input">
+            <div class="hero-content">
+                <h1>Plan your dream adventure</h1>
+                <p>Discover places, find rooms, and build your perfect itinerary in seconds.</p>
+                <form id="trip-form" class="trip-form glassmorphism">
+                    <div class="form-group">
+                        <label for="destination"><i class="fas fa-map-marker-alt"></i> Destination</label>
+                        <input type="text" id="destination" placeholder="e.g. Most popular location from Google" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="trip-type"><i class="fas fa-compass"></i> Trip Type</label>
+                        <select id="trip-type" required style="padding: 0.9rem 1rem; border: 1px solid rgba(163, 177, 138, 0.5); border-radius: 8px; background: rgba(255, 255, 255, 0.9); font-family: inherit; font-size: 1rem; outline: none; color: var(--text-main);">
+                            <option value="beach">🏖️ Beach</option>
+                            <option value="mountain">⛰️ Mountain</option>
+                            <option value="city">🏙️ City</option>
+                            <option value="historical">🏛️ Historical</option>
+                            <option value="adventure">🧗 Adventure</option>
+                            <option value="religious">🕌 Religious</option>
+                            <option value="wildlife">🐘 Wildlife</option>
+                            <option value="cultural">🎭 Cultural</option>
+                            <option value="any" selected>✨ Any</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="start-date"><i class="far fa-calendar-alt"></i> Start Date</label>
+                        <input type="date" id="start-date" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="days"><i class="fas fa-sun"></i> Days</label>
+                        <input type="number" id="days" min="1" max="30" placeholder="7" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="budget"><i class="fas fa-wallet"></i> Budget (Optional)</label>
+                        <input type="number" id="budget" placeholder="₹ INR">
+                    </div>
+                    <button type="submit" class="btn-primary">Plan My Trip</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- Loader -->
+        <div id="loader" class="loader-container hidden">
+            <div class="spinner"></div>
+            <p>Crafting your perfect trip...</p>
+        </div>
+
+        <!-- Dashboard (Hidden initially) -->
+        <div id="dashboard" class="dashboard hidden">
+
+            <!-- Section 2: Tourist Spots Nearby -->
+            <section class="spots-section dashboard-section" id="tourist-spots">
+                <div class="section-header">
+                    <h2><i class="fas fa-camera"></i> Top Tourist Spots Nearby</h2>
+                    <p>Must-visit attractions around your destination</p>
+                </div>
+                <div class="card-grid" id="spots-grid">
+                    <!-- Cards will be injected by JS -->
+                </div>
+                <div style="text-align: center; margin-top: 1.5rem; display: flex; flex-direction: column; align-items: center; gap: 1rem;">
+                    <div id="spots-loading-indicator" class="hidden" style="color: var(--secondary);">
+                        <i class="fas fa-spinner fa-spin"></i> Loading more places...
+                    </div>
+                    <button id="load-more-spots" class="btn-primary hidden"><i class="fas fa-plus"></i> Load More</button>
+                    <p id="all-spots-loaded-text" class="hidden" style="color: var(--text-muted); font-weight: 600;">All items loaded.</p>
+                </div>
+            </section>
+
+            <!-- Section 3: Rooms Available -->
+            <section class="rooms-section dashboard-section" id="available-rooms">
+                <div class="section-header room-header">
+                    <div>
+                        <h2><i class="fas fa-bed"></i> Available Rooms</h2>
+                        <p>Comfortable stays for your trip</p>
+                    </div>
+                    <div class="filters glassmorphism filter-bar">
+                        <label for="sort-rooms"><i class="fas fa-filter"></i> Sort by:</label>
+                        <select id="sort-rooms">
+                            <option value="recommended">Recommended</option>
+                            <option value="price-low">Price: Low to High</option>
+                            <option value="price-high">Price: High to Low</option>
+                            <option value="rating">Top Rated</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="card-grid" id="rooms-grid">
+                    <!-- Cards will be injected by JS -->
+                </div>
+            </section>
+
+            <!-- Section 4 & 5: Bottom Layout -->
+            <div class="bottom-layout dashboard-section">
+                <!-- Section 4: Map View -->
+                <section class="map-section" id="map-view">
+                    <h2><i class="fas fa-map"></i> Trip Map</h2>
+                    <div id="map-container" class="map-container">
+                        <!-- Leaflet Map -->
+                    </div>
+                </section>
+
+                <!-- Section 5: Trip Summary -->
+                <section class="summary-section" id="trip-summary">
+                    <h2><i class="fas fa-clipboard-list"></i> Trip Summary</h2>
+                    <div class="summary-card">
+                        <div class="summary-stat">
+                            <span class="label">Destination</span>
+                            <span class="value" id="sum-dest">-</span>
+                        </div>
+                        <div class="summary-stat">
+                            <span class="label">Duration</span>
+                            <span class="value" id="sum-days">-</span>
+                        </div>
+                        <div class="summary-stat">
+                            <span class="label">Est. Room Cost</span>
+                            <span class="value" id="sum-cost">₹ -</span>
+                        </div>
+                        <div class="itinerary">
+                            <h3>Suggested Itinerary</h3>
+                            <ul id="itinerary-list">
+                                <!-- Itinerary items injected by JS -->
+                            </ul>
+                        </div>
+                        <button id="download-btn" class="btn-secondary w-100 mt-3"><i class="fas fa-download"></i>
+                            Download Itinerary</button>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>sudus_trip © 2026 | Built for explorers.</p>
+    </footer>
+
+    <!-- JS Scripts -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="script.js"></script>
+</body>
+
+</html>
